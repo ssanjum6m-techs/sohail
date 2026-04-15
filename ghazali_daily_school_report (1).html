@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ghazali Daily School Report</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Segoe UI,Arial,sans-serif;background:#f0f2f5;color:#1a1a1a;font-size:14px}
+.header{background:#1a3a6b;color:#fff}
+.header-top{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;flex-wrap:wrap;gap:10px;border-bottom:1px solid rgba(255,255,255,0.15)}
+.school-name{font-size:21px;font-weight:700;letter-spacing:0.02em}
+.school-name span{color:#f0c040}
+.date-box{display:flex;align-items:center;gap:8px;font-size:13px}
+.date-box input{padding:5px 10px;border-radius:6px;border:none;font-size:13px;color:#1a1a1a}
+.header-sub{padding:9px 20px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.hpill{font-size:11px;font-weight:600;padding:2px 10px;border-radius:20px;background:rgba(255,255,255,0.13);color:#e8eaf6}
+.hloc{font-size:12px;color:#b0c4de;letter-spacing:0.02em}
+.hdiv{color:rgba(255,255,255,0.3);font-size:12px}
+.level-bar{display:flex;background:#fff;border-bottom:2px solid #e0e0e0;flex-wrap:wrap}
+.lbtn{padding:9px 14px;font-size:11px;font-weight:700;border:none;background:transparent;cursor:pointer;color:#888;border-bottom:3px solid transparent;letter-spacing:0.05em;white-space:nowrap;transition:all 0.15s}
+.lbtn:hover{color:#1a3a6b;background:#f5f7ff}
+.lbtn.la{color:#1a3a6b;border-bottom-color:#1a3a6b;background:#f0f4fb}
+.tab-bar{background:#f9f9f9;border-bottom:1px solid #ddd;padding:0 16px;display:flex;flex-wrap:wrap;gap:2px}
+.tab{padding:8px 13px;font-size:12px;border:none;background:transparent;cursor:pointer;color:#666;border-bottom:2px solid transparent;white-space:nowrap}
+.tab:hover{color:#1a3a6b}
+.tab.active{color:#1a3a6b;border-bottom-color:#1a3a6b;font-weight:600}
+.content{max-width:960px;margin:0 auto;padding:20px 16px}
+.section{display:none}.section.active{display:block}
+.coord-badge{display:inline-block;font-size:11px;padding:3px 12px;border-radius:20px;margin-bottom:12px;font-weight:600}
+.badge-pp{background:#e8f5ee;color:#1a6b3c}
+.badge-pr{background:#e3f2fd;color:#1a3a6b}
+.badge-el{background:#fce4ec;color:#880e4f}
+.badge-sec{background:#fff3e0;color:#bf360c}
+.card{background:#fff;border:1px solid #e0e0e0;border-radius:10px;padding:16px;margin-bottom:14px}
+.card-title{font-size:11px;font-weight:700;letter-spacing:0.06em;color:#999;text-transform:uppercase;margin-bottom:14px}
+.form-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(175px,1fr))}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:12px;color:#555;font-weight:500}
+.field.full{grid-column:1/-1}
+input[type=text],input[type=number],input[type=email],input[type=time],input[type=date],select,textarea{
+  width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px;font-size:13px;
+  font-family:inherit;background:#fafafa;color:#1a1a1a;transition:border-color 0.15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#1a3a6b;background:#fff}
+textarea{resize:vertical;min-height:60px}
+.subj-row{display:grid;grid-template-columns:165px 1fr;gap:10px;align-items:start;padding:6px 0;border-bottom:1px solid #f0f0f0}
+.subj-row:last-child{border-bottom:none}
+.subj-lbl{font-size:12px;color:#555;padding-top:9px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn{padding:9px 18px;font-size:13px;border-radius:7px;border:none;cursor:pointer;font-family:inherit;font-weight:600;transition:opacity 0.15s}
+.btn:hover{opacity:0.85}
+.btn-blue{background:#1a3a6b;color:#fff}
+.btn-urdu{background:#2e7d32;color:#fff}
+.btn-save{background:#e65100;color:#fff}
+.btn-email{background:#1565c0;color:#fff}
+.btn-print{background:#555;color:#fff}
+.btn-copy{background:#fff;color:#333;border:1px solid #ccc}
+.status{font-size:12px;color:#555;margin-top:8px;min-height:18px}
+.report-box{background:#fafafa;border:1px solid #ddd;border-radius:10px;padding:20px;margin-top:14px;min-height:220px;white-space:pre-wrap;font-size:13px;line-height:2;color:#1a1a1a}
+.report-box.rtl{direction:rtl;text-align:right;font-family:'Noto Nastaliq Urdu',serif;font-size:15px;line-height:2.8}
+.api-box{background:#fff8e1;border:1px solid #ffe082;border-radius:10px;padding:16px;margin-bottom:16px}
+.api-box h3{font-size:13px;color:#e65100;margin-bottom:6px}
+.api-box p{font-size:12px;color:#666;margin-bottom:10px;line-height:1.7}
+.api-box a{color:#1565c0}
+.saved-item{background:#fff;border:1px solid #e0e0e0;border-radius:10px;padding:14px;margin-bottom:10px}
+.saved-head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px}
+.saved-date{font-size:14px;font-weight:600}
+.saved-preview{font-size:12px;color:#777;margin-top:3px}
+.lang-pill{display:inline-block;font-size:11px;padding:1px 8px;border-radius:20px;margin-left:6px}
+.pill-en{background:#e3f2fd;color:#1565c0}
+.pill-ur{background:#e8f5e9;color:#2e7d32}
+.saved-body{display:none;margin-top:12px;padding-top:12px;border-top:1px solid #eee;white-space:pre-wrap;font-size:13px;line-height:2}
+.saved-body.rtl{direction:rtl;text-align:right;font-family:'Noto Nastaliq Urdu',serif;font-size:15px;line-height:2.8}
+.btn-sm{padding:5px 12px;font-size:12px;border-radius:6px;border:1px solid #ccc;background:#fff;cursor:pointer;font-family:inherit}
+.btn-del{color:#c62828;border-color:#ef9a9a}
+.empty{text-align:center;padding:50px;color:#aaa;font-size:14px;line-height:2}
+@media(max-width:600px){.school-name{font-size:16px}.form-grid{grid-template-columns:1fr 1fr}.subj-row{grid-template-columns:110px 1fr}.lbtn{font-size:10px;padding:8px 9px}}
+@media print{.level-bar,.tab-bar,.btn-row,.api-box,.date-box{display:none!important}.section{display:block!important}.card{border:1px solid #ccc;break-inside:avoid;margin-bottom:10px}.header-sub{padding:6px 20px}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="school-name"><span>Ghazali</span> Daily School Report</div>
+    </div>
+    <div class="date-box">
+      <span>Date:</span>
+      <input type="date" id="rdate">
+    </div>
+  </div>
+  <div class="header-sub">
+    <span class="hpill">Pre-Primary</span>
+    <span class="hpill">Primary</span>
+    <span class="hpill">Elementary</span>
+    <span class="hpill">Secondary</span>
+    <span class="hdiv">|</span>
+    <span class="hloc">Phalia &nbsp;&middot;&nbsp; District Mandi Bahauddin &nbsp;&middot;&nbsp; Punjab &nbsp;&middot;&nbsp; Pakistan</span>
+  </div>
+</div>
+
+<div class="level-bar">
+  <button class="lbtn la" data-level="pp"     onclick="switchLevel('pp')">PRE-PRIMARY</button>
+  <button class="lbtn"    data-level="pr"     onclick="switchLevel('pr')">PRIMARY</button>
+  <button class="lbtn"    data-level="el"     onclick="switchLevel('el')">ELEMENTARY</button>
+  <button class="lbtn"    data-level="sec"    onclick="switchLevel('sec')">SECONDARY</button>
+  <button class="lbtn"    data-level="admin"  onclick="switchLevel('admin')">ADMIN &amp; STAFF</button>
+  <button class="lbtn"    data-level="report" onclick="switchLevel('report')">&#9889; GENERATE</button>
+  <button class="lbtn"    data-level="past"   onclick="switchLevel('past')">&#128193; SAVED</button>
+</div>
+
+<div class="tab-bar" id="tab-bar"></div>
+<div class="content" id="content"></div>
+
+<script>
+var curReport = '';
+var curLang   = 'en';
+
+var PP_S  = ['English','Urdu','Mathematics','General Knowledge','Art & Craft','Physical Education'];
+var PR_S  = ['English','Urdu','Mathematics','Science','Islamiat','Social Studies','Art & Craft','P.E.','Computer'];
+var EL_S  = ['English','Urdu','Mathematics','Science','Islamiat','Social Studies','Pakistan Studies','Computer','Punjabi','Art & Craft'];
+var SE_S  = ['English','Urdu','Mathematics','Physics','Chemistry','Biology','Pakistan Studies','Islamiat','Computer Science','Elective Subject'];
+
+var CLASSES = [
+  {id:'pre1',label:'Pre 1',  level:'pp',  coord:'Pre-Primary Coordinator — Miss Samina Iftikhar', subj:PP_S},
+  {id:'pre2',label:'Pre 2',  level:'pp',  coord:'Pre-Primary Coordinator — Miss Samina Iftikhar', subj:PP_S},
+  {id:'pre3',label:'Pre 3',  level:'pp',  coord:'Pre-Primary Coordinator — Miss Samina Iftikhar', subj:PP_S},
+  {id:'g1',  label:'Grade 1',level:'pr',  coord:'Primary Coordinator — Miss Kokab Hashmi', subj:PR_S},
+  {id:'g2',  label:'Grade 2',level:'pr',  coord:'Primary Coordinator — Miss Kokab Hashmi', subj:PR_S},
+  {id:'g3',  label:'Grade 3',level:'pr',  coord:'Primary Coordinator — Miss Kokab Hashmi', subj:PR_S},
+  {id:'g4',  label:'Grade 4',level:'pr',  coord:'Primary Coordinator — Miss Kokab Hashmi', subj:PR_S},
+  {id:'g5',  label:'Grade 5',level:'pr',  coord:'Primary Coordinator — Miss Kokab Hashmi', subj:PR_S},
+  {id:'g6',  label:'Grade 6',level:'el',  coord:'Elementary Coordinator', subj:EL_S},
+  {id:'g7',  label:'Grade 7',level:'el',  coord:'Elementary Coordinator', subj:EL_S},
+  {id:'g8',  label:'Grade 8',level:'el',  coord:'Elementary Coordinator', subj:EL_S},
+  {id:'g9',  label:'Grade 9', level:'sec', coord:'Secondary Coordinator', subj:SE_S},
+  {id:'g10', label:'Grade 10',level:'sec', coord:'Secondary Coordinator', subj:SE_S}
+];
+
+var LEVEL_TABS = {
+  pp:    ['pre1','pre2','pre3'],
+  pr:    ['g1','g2','g3','g4','g5'],
+  el:    ['g6','g7','g8'],
+  sec:   ['g9','g10'],
+  admin: ['admin','staff','guard'],
+  report:['report'],
+  past:  ['past']
+};
+
+var ADMIN_LABELS = {admin:'Admin Office',staff:'Support Staff',guard:'Guard',report:'Generate Report',past:'Past Reports'};
+var BADGE_CLS    = {pp:'badge-pp',pr:'badge-pr',el:'badge-el',sec:'badge-sec'};
+
+document.getElementById('rdate').value = new Date().toISOString().split('T')[0];
+
+var tabBar   = document.getElementById('tab-bar');
+var contentEl = document.getElementById('content');
+
+/* ── build sections ── */
+function makeSec(id) {
+  var d = document.createElement('div');
+  d.className = 'section';
+  d.id = 's-' + id;
+  contentEl.appendChild(d);
+  return d;
+}
+
+CLASSES.forEach(function(cl) {
+  var sec = makeSec(cl.id);
+  var rows = cl.subj.map(function(s) {
+    var k = cl.id + '-' + s.replace(/[^a-z]/gi,'').toLowerCase();
+    return '<div class="subj-row"><div class="subj-lbl">' + s + '</div>' +
+           '<input type="text" id="' + k + '" placeholder="Topic taught today (blank = not taught)"></div>';
+  }).join('');
+  sec.innerHTML =
+    '<div class="coord-badge ' + (BADGE_CLS[cl.level]||'badge-pr') + '">' + cl.coord + '</div>' +
+    '<div class="card"><div class="card-title">Teacher &amp; Attendance</div><div class="form-grid">' +
+      '<div class="field"><label>Class Teacher Name</label><input type="text" id="' + cl.id + '-teacher" placeholder="e.g. Miss Ayesha Naz"></div>' +
+      '<div class="field"><label>Total Enrolled</label><input type="number" id="' + cl.id + '-total" placeholder="30"></div>' +
+      '<div class="field"><label>Present Today</label><input type="number" id="' + cl.id + '-present" placeholder="27"></div>' +
+      '<div class="field"><label>Absent Today</label><input type="number" id="' + cl.id + '-absent" placeholder="3"></div>' +
+    '</div></div>' +
+    '<div class="card"><div class="card-title">Subjects &amp; Topics Taught Today</div>' + rows + '</div>' +
+    '<div class="card"><div class="card-title">Activities, Homework &amp; Remarks</div><div class="form-grid">' +
+      '<div class="field full"><label>Special Activities / Events</label><textarea id="' + cl.id + '-act" placeholder="Quiz, group work, project, celebration..."></textarea></div>' +
+      '<div class="field full"><label>Homework Assigned</label><textarea id="' + cl.id + '-hw" placeholder="English Ex 5 p.18, Maths Ch 3 worksheet..."></textarea></div>' +
+      '<div class="field full"><label>Test / Exam Results (if any)</label><textarea id="' + cl.id + '-test" placeholder="e.g. Science class test — average 72%..."></textarea></div>' +
+      '<div class="field full"><label>Issues / Incidents</label><textarea id="' + cl.id + '-iss" placeholder="Student concern, discipline, absent teacher..."></textarea></div>' +
+      '<div class="field full"><label>Teacher\'s Remarks</label><textarea id="' + cl.id + '-rem" placeholder="Additional comments..."></textarea></div>' +
+    '</div></div>';
+});
+
+makeSec('admin').innerHTML =
+  '<div class="card"><div class="card-title">Admin Office Report</div><div class="form-grid">' +
+  '<div class="field"><label>Admin Officer Name</label><input type="text" id="a-name" placeholder="e.g. Miss Rabia Khalid"></div>' +
+  '<div class="field"><label>Office Opened At</label><input type="time" id="a-open"></div>' +
+  '<div class="field full"><label>Correspondence Received</label><textarea id="a-in" placeholder="Letters, circulars, notices received..."></textarea></div>' +
+  '<div class="field full"><label>Correspondence Sent</label><textarea id="a-out" placeholder="Notices, letters dispatched today..."></textarea></div>' +
+  '<div class="field full"><label>Fee Collected Today</label><input type="text" id="a-fee" placeholder="e.g. Rs. 12,000 from 8 students"></div>' +
+  '<div class="field full"><label>Visitors Received</label><textarea id="a-vis" placeholder="Name, purpose, time of visit..."></textarea></div>' +
+  '<div class="field full"><label>Tasks Completed</label><textarea id="a-tasks" placeholder="Records updated, reports filed..."></textarea></div>' +
+  '<div class="field full"><label>Pending Matters (for tomorrow)</label><textarea id="a-pend" placeholder="Unfinished tasks or follow-ups..."></textarea></div>' +
+  '<div class="field full"><label>Admin Remarks</label><textarea id="a-rem" placeholder="Any additional notes..."></textarea></div>' +
+  '</div></div>';
+
+makeSec('staff').innerHTML =
+  '<div class="card"><div class="card-title">Maid 1 — Duty Report</div><div class="form-grid">' +
+  '<div class="field"><label>Name</label><input type="text" id="m1-name" placeholder="Name"></div>' +
+  '<div class="field"><label>Attendance</label><select id="m1-att"><option>Present</option><option>Absent</option><option>Late Arrival</option></select></div>' +
+  '<div class="field full"><label>Areas Cleaned</label><textarea id="m1-ar" placeholder="Pre 1, Pre 2, corridors, washrooms..."></textarea></div>' +
+  '<div class="field full"><label>Tasks Performed</label><textarea id="m1-tk" placeholder="Mopping, dusting, dustbin clearing..."></textarea></div>' +
+  '<div class="field full"><label>Remarks</label><input type="text" id="m1-rem" placeholder="Any issues or special tasks..."></div>' +
+  '</div></div>' +
+  '<div class="card"><div class="card-title">Maid 2 — Duty Report</div><div class="form-grid">' +
+  '<div class="field"><label>Name</label><input type="text" id="m2-name" placeholder="Name"></div>' +
+  '<div class="field"><label>Attendance</label><select id="m2-att"><option>Present</option><option>Absent</option><option>Late Arrival</option></select></div>' +
+  '<div class="field full"><label>Areas Cleaned</label><textarea id="m2-ar" placeholder="Grade 6-10 rooms, staff room, offices..."></textarea></div>' +
+  '<div class="field full"><label>Tasks Performed</label><textarea id="m2-tk" placeholder="Sweeping, mopping, outdoor cleaning..."></textarea></div>' +
+  '<div class="field full"><label>Remarks</label><input type="text" id="m2-rem" placeholder="Any issues or special tasks..."></div>' +
+  '</div></div>' +
+  '<div class="card"><div class="card-title">Overall Cleanliness</div><div class="form-grid">' +
+  '<div class="field full"><label>Campus Cleanliness Status</label><select id="cl-st">' +
+  '<option>Excellent — all areas fully clean and tidy</option>' +
+  '<option>Good — most areas clean, minor issues noted</option>' +
+  '<option>Satisfactory — adequate cleanliness maintained</option>' +
+  '<option>Needs Improvement — several areas require attention</option>' +
+  '</select></div>' +
+  '<div class="field full"><label>Pending / Incomplete Tasks</label><textarea id="cl-pend" placeholder="Areas not attended to today..."></textarea></div>' +
+  '</div></div>';
+
+makeSec('guard').innerHTML =
+  '<div class="card"><div class="card-title">Guard Duty Details</div><div class="form-grid">' +
+  '<div class="field"><label>Guard Name</label><input type="text" id="g-name" placeholder="e.g. Muhammad Akram"></div>' +
+  '<div class="field"><label>Attendance</label><select id="g-att"><option>Present</option><option>Absent</option><option>Late Arrival</option></select></div>' +
+  '<div class="field"><label>Duty Start Time</label><input type="time" id="g-start"></div>' +
+  '<div class="field"><label>Duty End Time</label><input type="time" id="g-end"></div>' +
+  '<div class="field"><label>Gate Opened At</label><input type="time" id="g-go"></div>' +
+  '<div class="field"><label>Gate Closed At</label><input type="time" id="g-gc"></div>' +
+  '</div></div>' +
+  '<div class="card"><div class="card-title">Visitors Log</div><div class="form-grid">' +
+  '<div class="field full"><label>Visitors Today (Name / Purpose / Time)</label>' +
+  '<textarea id="g-vis" rows="4" placeholder="1. Mr. Ahmed — Parent visit — 9:15 AM&#10;2. Delivery — Books — 11:00 AM"></textarea>' +
+  '</div></div></div>' +
+  '<div class="card"><div class="card-title">Security Status</div><div class="form-grid">' +
+  '<div class="field full"><label>Overall Security Status</label><select id="g-st">' +
+  '<option>All clear — no incidents reported</option>' +
+  '<option>Minor issue observed — resolved</option>' +
+  '<option>Incident occurred — details noted below</option>' +
+  '</select></div>' +
+  '<div class="field full"><label>Incident Details (if any)</label><textarea id="g-inc" placeholder="Describe any unusual activity..."></textarea></div>' +
+  '<div class="field full"><label>Guard Remarks</label><textarea id="g-rem" placeholder="Observations or suggestions..."></textarea></div>' +
+  '</div></div>';
+
+var repSec = makeSec('report');
+repSec.innerHTML =
+  '<div class="api-box">' +
+  '<h3>&#128273; One-Time Setup — Anthropic API Key</h3>' +
+  '<p>Get your free key from <a href="https://console.anthropic.com/settings/keys" target="_blank">console.anthropic.com/settings/keys</a> — Sign up → Create Key → Copy it. Saved only on this device.</p>' +
+  '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+  '<input type="password" id="api-key" placeholder="sk-ant-api03-..." style="flex:1;min-width:220px">' +
+  '<button class="btn btn-save" onclick="saveKey()">Save Key</button>' +
+  '</div><div id="key-status" style="font-size:12px;color:#555;margin-top:6px"></div></div>' +
+  '<div class="card"><div class="card-title">Report Details</div><div class="form-grid">' +
+  '<div class="field"><label>School Name</label><input type="text" id="r-school" placeholder="Ghazali School, Phalia"></div>' +
+  '<div class="field"><label>Principal Name</label><input type="text" id="r-principal" placeholder="e.g. Miss Zainab Hussain"></div>' +
+  '<div class="field full"><label>Submit Report To</label><input type="text" id="r-auth" placeholder="e.g. District Education Officer, Mandi Bahauddin"></div>' +
+  '<div class="field full"><label>Prepared By</label><input type="text" id="r-by" placeholder="e.g. Miss Kokab Hashmi — Primary Coordinator"></div>' +
+  '<div class="field full"><label>Recipient Email Address</label><input type="email" id="r-email" placeholder="deo.mb@punjab.edu.pk"></div>' +
+  '<div class="field full"><label>Include Sections in Report</label>' +
+  '<div style="display:flex;gap:14px;flex-wrap:wrap;padding:6px 0">' +
+  '<label style="display:flex;align-items:center;gap:5px;font-size:13px;color:#333;font-weight:400"><input type="checkbox" id="inc-pp" checked> Pre-Primary</label>' +
+  '<label style="display:flex;align-items:center;gap:5px;font-size:13px;color:#333;font-weight:400"><input type="checkbox" id="inc-pr" checked> Primary</label>' +
+  '<label style="display:flex;align-items:center;gap:5px;font-size:13px;color:#333;font-weight:400"><input type="checkbox" id="inc-el" checked> Elementary</label>' +
+  '<label style="display:flex;align-items:center;gap:5px;font-size:13px;color:#333;font-weight:400"><input type="checkbox" id="inc-sec" checked> Secondary</label>' +
+  '<label style="display:flex;align-items:center;gap:5px;font-size:13px;color:#333;font-weight:400"><input type="checkbox" id="inc-admin" checked> Admin &amp; Staff</label>' +
+  '</div></div></div></div>' +
+  '<div class="btn-row">' +
+  '<button class="btn btn-blue"  onclick="genReport(\'en\')">&#9889; Generate in English</button>' +
+  '<button class="btn btn-urdu"  onclick="genReport(\'ur\')">&#9889; &#1575;&#1585;&#1583;&#1608; &#1605;&#1610;&#1722; &#1576;&#1606;&#1575;&#1574;&#1610;&#1722;</button>' +
+  '<button class="btn btn-save"  onclick="saveRep()">&#128190; Save Report</button>' +
+  '<button class="btn btn-email" onclick="emailRep()">&#128231; Email Report</button>' +
+  '<button class="btn btn-print" onclick="window.print()">&#128424; Print</button>' +
+  '<button class="btn btn-copy"  onclick="copyRep()">Copy Text</button>' +
+  '</div>' +
+  '<div class="status" id="r-st"></div>' +
+  '<div class="report-box" id="r-out">Your formatted daily report will appear here.\n\n' +
+  '&#8594; Fill all class tabs (Pre 1 to Grade 10)\n' +
+  '&#8594; Fill Admin Office, Support Staff, Guard\n' +
+  '&#8594; Enter report details above\n' +
+  '&#8594; Click Generate in English  or  &#9889; &#1575;&#1585;&#1583;&#1608; &#1605;&#1610;&#1722; &#1576;&#1606;&#1575;&#1574;&#1610;&#1722;</div>';
+
+makeSec('past').innerHTML = '<div id="past-list"><div class="empty">No saved reports yet.<br>Generate a report then click &#128190; Save Report.</div></div>';
+
+/* ── navigation ── */
+function switchLevel(level) {
+  document.querySelectorAll('.lbtn').forEach(function(b){ b.classList.toggle('la', b.dataset.level === level); });
+  buildTabs(level);
+  var tabs = LEVEL_TABS[level];
+  activateTab(tabs && tabs.length > 0 ? tabs[0] : level);
+}
+
+function buildTabs(level) {
+  tabBar.innerHTML = '';
+  var tabs = LEVEL_TABS[level] || [];
+  tabs.forEach(function(tid, i) {
+    var cl    = CLASSES.find(function(c){ return c.id === tid; });
+    var label = cl ? cl.label : (ADMIN_LABELS[tid] || tid);
+    var b = document.createElement('button');
+    b.className = 'tab' + (i === 0 ? ' active' : '');
+    b.textContent = label;
+    b.dataset.id  = tid;
+    b.onclick = function(){ activateTab(tid); };
+    tabBar.appendChild(b);
+  });
+}
+
+function activateTab(id) {
+  document.querySelectorAll('.tab').forEach(function(b){ b.classList.toggle('active', b.dataset.id === id); });
+  document.querySelectorAll('.section').forEach(function(s){ s.classList.toggle('active', s.id === 's-' + id); });
+  if (id === 'past') loadPast();
+}
+
+switchLevel('pp');
+
+/* ── helpers ── */
+function gv(id)  { var e = document.getElementById(id); return e ? (e.value || '').trim() : ''; }
+function chk(id) { var e = document.getElementById(id); return e ? e.checked : false; }
+
+function saveKey() {
+  var k = gv('api-key');
+  if (!k.startsWith('sk-')) { document.getElementById('key-status').textContent = 'Please enter a valid key starting with sk-ant-...'; return; }
+  localStorage.setItem('ghz-api-key', k);
+  document.getElementById('key-status').textContent = '&#10003; API key saved on this device!';
+}
+
+window.addEventListener('load', function() {
+  var k = localStorage.getItem('ghz-api-key');
+  if (k) { document.getElementById('api-key').value = k; document.getElementById('key-status').textContent = '✓ API key loaded.'; }
+  ['r-school','r-principal','r-auth','r-by','r-email'].forEach(function(id) {
+    var saved = localStorage.getItem('ghz-' + id);
+    var el = document.getElementById(id);
+    if (saved && el) el.value = saved;
+  });
+  setTimeout(function() {
+    ['r-school','r-principal','r-auth','r-by','r-email'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('change', function() { localStorage.setItem('ghz-' + id, el.value); });
+    });
+  }, 500);
+});
+
+/* ── data collection ── */
+function collect() {
+  var date = gv('rdate');
+  var d = 'School: Ghazali School, Phalia, District Mandi Bahauddin, Punjab, Pakistan\nDate: ' + date + '\n\n';
+  var levels = [
+    {key:'pp',  label:'PRE-PRIMARY SECTION',  ids:['pre1','pre2','pre3']},
+    {key:'pr',  label:'PRIMARY SECTION',       ids:['g1','g2','g3','g4','g5']},
+    {key:'el',  label:'ELEMENTARY SECTION',    ids:['g6','g7','g8']},
+    {key:'sec', label:'SECONDARY SECTION',     ids:['g9','g10']}
+  ];
+  levels.forEach(function(lv) {
+    if (!chk('inc-' + lv.key)) return;
+    d += '\n===== ' + lv.label + ' =====\n';
+    lv.ids.forEach(function(cid) {
+      var cl = CLASSES.find(function(c){ return c.id === cid; });
+      if (!cl) return;
+      var topics = cl.subj.map(function(s){ return '  * ' + s + ': ' + (gv(cl.id + '-' + s.replace(/[^a-z]/gi,'').toLowerCase()) || 'Not taught'); }).join('\n');
+      d += '\n' + cl.label + ':\nTeacher: ' + (gv(cl.id+'-teacher')||'N/A') + ' | Enrolled: ' + (gv(cl.id+'-total')||'?') + ' | Present: ' + (gv(cl.id+'-present')||'?') + ' | Absent: ' + (gv(cl.id+'-absent')||'?') + '\nTopics:\n' + topics + '\n';
+      [['act','Activities'],['hw','Homework'],['test','Test Results'],['iss','Issues'],['rem','Remarks']].forEach(function(pair) {
+        var val = gv(cl.id + '-' + pair[0]); if (val) d += pair[1] + ': ' + val + '\n';
+      });
+    });
+  });
+  if (chk('inc-admin')) {
+    d += '\n===== ADMIN OFFICE =====\nOfficer: ' + (gv('a-name')||'N/A') + ' | Opened: ' + (gv('a-open')||'N/A') + '\nReceived: ' + (gv('a-in')||'None') + '\nDispatched: ' + (gv('a-out')||'None') + '\nFee Collected: ' + (gv('a-fee')||'N/A') + '\nVisitors: ' + (gv('a-vis')||'None') + '\nTasks Done: ' + (gv('a-tasks')||'Routine tasks') + '\nPending: ' + (gv('a-pend')||'None') + '\n';
+    d += '\n===== SUPPORT STAFF =====\nMaid 1: ' + (gv('m1-name')||'N/A') + ' (' + gv('m1-att') + ') | Areas: ' + (gv('m1-ar')||'N/A') + ' | Tasks: ' + (gv('m1-tk')||'N/A') + '\nMaid 2: ' + (gv('m2-name')||'N/A') + ' (' + gv('m2-att') + ') | Areas: ' + (gv('m2-ar')||'N/A') + ' | Tasks: ' + (gv('m2-tk')||'N/A') + '\nCleanliness: ' + gv('cl-st') + '\nPending: ' + (gv('cl-pend')||'None') + '\n';
+    d += '\n===== GUARD & SECURITY =====\nGuard: ' + (gv('g-name')||'N/A') + ' (' + gv('g-att') + ') | Duty: ' + (gv('g-start')||'?') + '-' + (gv('g-end')||'?') + ' | Gate: ' + (gv('g-go')||'?') + '-' + (gv('g-gc')||'?') + '\nVisitors: ' + (gv('g-vis')||'None') + '\nSecurity Status: ' + gv('g-st') + '\n' + (gv('g-inc') ? 'Incidents: ' + gv('g-inc') + '\n' : '');
+  }
+  return d;
+}
+
+/* ── generate report ── */
+function genReport(lang) {
+  curLang = lang;
+  var out = document.getElementById('r-out');
+  var st  = document.getElementById('r-st');
+  var apiKey = localStorage.getItem('ghz-api-key') || gv('api-key');
+  if (!apiKey || !apiKey.startsWith('sk-')) { st.textContent = 'Please enter and save your Anthropic API key first.'; return; }
+  var school    = gv('r-school')    || 'Ghazali School, Phalia';
+  var principal = gv('r-principal') || 'Principal';
+  var auth      = gv('r-auth')      || 'District Education Officer, Mandi Bahauddin';
+  var by        = gv('r-by')        || 'School Administration';
+  var date      = gv('rdate');
+  var raw       = collect();
+  out.className = 'report-box' + (lang === 'ur' ? ' rtl' : '');
+  out.textContent = lang === 'ur' ? 'رپورٹ تیار ہو رہی ہے، برائے کرم انتظار فرمائیں...' : 'Generating your report, please wait (10-20 seconds)...';
+  st.textContent = 'Connecting to AI...';
+
+  var enPrompt = 'You are a school administrative assistant in Pakistan. Write a complete, formal Daily School Report.\n\nSchool: ' + school + '\nLocation: Phalia, District Mandi Bahauddin, Punjab, Pakistan\nPrincipal: ' + principal + '\nDate: ' + date + '\nSubmitted To: ' + auth + '\nPrepared By: ' + by + '\nSyllabus: East Education Publishers\n\nDAILY DATA:\n' + raw + '\n\nWrite a well-structured formal report with these sections:\n1. REPORT HEADER — school name, full location, date, To, From, Subject\n2. ACADEMIC REPORT — for each class: teacher, attendance, subjects taught, activities, homework\n3. ADMINISTRATIVE OFFICE REPORT\n4. SUPPORT STAFF & CLEANLINESS REPORT\n5. SECURITY & GUARD REPORT\n6. OVERALL DAILY ASSESSMENT\n7. ISSUES & RECOMMENDATIONS (if any)\n8. SIGNATURE BLOCK — Prepared by: ' + by + ' | Verified by: ' + principal + '\n\nUse formal Pakistani school administrative English.';
+
+  var urPrompt = 'آپ پاکستان کے ایک اسکول کے سرکاری انتظامی معاون ہیں۔ غزالی اسکول کی روزانہ رپورٹ اردو میں لکھیں۔\n\nاسکول: ' + school + '\nمقام: پھالیہ، ضلع منڈی بہاؤالدین، پنجاب، پاکستان\nپرنسپل: ' + principal + '\nتاریخ: ' + date + '\nارسال بہ: ' + auth + '\nتیار کردہ: ' + by + '\n\nروزانہ ڈیٹا:\n' + raw + '\n\nرپورٹ کے حصے:\n۱۔ رپورٹ ہیڈر\n۲۔ تعلیمی رپورٹ — ہر کلاس کی تفصیل\n۳۔ دفتری رپورٹ\n۴۔ صفائی اور معاون عملہ کی رپورٹ\n۵۔ گارڈ اور سیکیورٹی رپورٹ\n۶۔ دن کا مجموعی جائزہ\n۷۔ تجاویز و سفارشات\n۸۔ دستخط — ' + by + ' اور ' + principal + '\n\nپیشہ ورانہ سرکاری اردو میں لکھیں۔';
+
+  fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': apiKey,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({
+      model: 'claude-opus-4-5',
+      max_tokens: 3000,
+      messages: [{ role: 'user', content: lang === 'ur' ? urPrompt : enPrompt }]
+    })
+  })
+  .then(function(res){ return res.json(); })
+  .then(function(data) {
+    if (data.error) { st.textContent = 'API Error: ' + data.error.message; out.textContent = 'Report generation failed. Please check your API key.'; return; }
+    var text = (data.content || []).map(function(b){ return b.text || ''; }).join('') || 'No response received.';
+    curReport = text;
+    out.textContent = text;
+    st.textContent = lang === 'ur' ? '✓ اردو رپورٹ تیار! محفوظ کریں، ای میل کریں یا پرنٹ کریں۔' : '✓ Report ready! Save, Email, or Print it.';
+  })
+  .catch(function(e) {
+    out.textContent = 'Network error. Please check your internet connection and try again.';
+    st.textContent = 'Failed: ' + e.message;
+  });
+}
+
+/* ── save / email / copy ── */
+function saveRep() {
+  if (!curReport) { document.getElementById('r-st').textContent = 'Please generate a report first.'; return; }
+  var date  = gv('rdate') || new Date().toISOString().split('T')[0];
+  var key   = 'ghz:' + date + ':' + curLang;
+  var index = JSON.parse(localStorage.getItem('ghz-index') || '[]');
+  var entry = { date: date, lang: curLang, ts: Date.now(), preview: curReport.substring(0, 110) };
+  var ei    = index.findIndex(function(e){ return e.date === date && e.lang === curLang; });
+  if (ei >= 0) index[ei] = entry; else index.unshift(entry);
+  localStorage.setItem(key, curReport);
+  localStorage.setItem('ghz-index', JSON.stringify(index));
+  document.getElementById('r-st').textContent = '✓ Report saved! View it in the Saved tab.';
+}
+
+function emailRep() {
+  var rep = curReport || document.getElementById('r-out').textContent;
+  var to  = gv('r-email');
+  var sub = encodeURIComponent('Daily School Report — Ghazali School, Phalia — ' + gv('rdate'));
+  var body = encodeURIComponent(rep.substring(0, 2000));
+  window.location.href = 'mailto:' + to + '?subject=' + sub + '&body=' + body;
+}
+
+function copyRep() {
+  var text = curReport || document.getElementById('r-out').textContent;
+  navigator.clipboard.writeText(text)
+    .then(function(){ document.getElementById('r-st').textContent = '✓ Copied to clipboard!'; })
+    .catch(function(){ document.getElementById('r-st').textContent = 'Please select text manually and copy (Ctrl+A then Ctrl+C).'; });
+}
+
+/* ── past reports ── */
+function loadPast() {
+  var list  = document.getElementById('past-list');
+  var index = JSON.parse(localStorage.getItem('ghz-index') || '[]');
+  if (!index.length) { list.innerHTML = '<div class="empty">No saved reports yet.<br><br>Generate a report then click &#128190; Save Report.</div>'; return; }
+  list.innerHTML = '';
+  index.forEach(function(entry) {
+    var uid = entry.date + '-' + entry.lang;
+    var div = document.createElement('div'); div.className = 'saved-item';
+    div.innerHTML =
+      '<div class="saved-head">' +
+        '<div>' +
+          '<div class="saved-date">' + entry.date + '<span class="lang-pill ' + (entry.lang==='ur'?'pill-ur':'pill-en') + '">' + (entry.lang==='ur'?'اردو':'English') + '</span></div>' +
+          '<div class="saved-preview">' + entry.preview + '...</div>' +
+        '</div>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+          '<button class="btn-sm" onclick="viewSaved(\'' + uid + '\',\'' + entry.date + '\',\'' + entry.lang + '\',this)">View</button>' +
+          '<button class="btn-sm btn-del" onclick="delSaved(\'' + entry.date + '\',\'' + entry.lang + '\')">Delete</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="saved-body ' + (entry.lang==='ur'?'rtl':'') + '" id="sb-' + uid + '"></div>';
+    list.appendChild(div);
+  });
+}
+
+function viewSaved(uid, date, lang, btn) {
+  var body = document.getElementById('sb-' + uid);
+  if (body.style.display === 'block') { body.style.display = 'none'; btn.textContent = 'View'; return; }
+  body.textContent = localStorage.getItem('ghz:' + date + ':' + lang) || 'Report content not found.';
+  body.style.display = 'block'; btn.textContent = 'Hide';
+}
+
+function delSaved(date, lang) {
+  if (!confirm('Delete this saved report?')) return;
+  localStorage.removeItem('ghz:' + date + ':' + lang);
+  var index = JSON.parse(localStorage.getItem('ghz-index') || '[]');
+  index = index.filter(function(e){ return !(e.date === date && e.lang === lang); });
+  localStorage.setItem('ghz-index', JSON.stringify(index));
+  loadPast();
+}
+</script>
+</body>
+</html>
